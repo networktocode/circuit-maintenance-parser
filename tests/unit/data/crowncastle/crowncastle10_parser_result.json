@@ -4,11 +4,11 @@
     "circuits": [
       {
         "circuit_id": "000001-WAVE-CCF",
-        "impact": "OUTAGE"
+        "impact": "NO-IMPACT"
       },
       {
         "circuit_id": "000002-DFBR-CCF",
-        "impact": "OUTAGE"
+        "impact": "NO-IMPACT"
       }
     ],
     "end": 1795528800,

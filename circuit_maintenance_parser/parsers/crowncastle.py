@@ -44,7 +44,7 @@ class HtmlParserCrownCastle1(Html):
             for row in table.find_all("tr"):
                 cols = row.find_all("td")
                 if len(cols) == 6:
-                    if cols[4].string.strip() == "None":
+                    if cols[4].string.strip().startswith("None"):
                         impact = Impact("NO-IMPACT")
                     else:
                         impact = Impact("OUTAGE")
