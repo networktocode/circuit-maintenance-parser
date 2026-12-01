@@ -101,7 +101,24 @@ Your code has been rated at 10.00/10
 
 Add the necessary data samples in `tests/unit/data/abcde/`.
 
-You can anonymize your IPv4 and IPv6 addresses using `invoke anonymize-ips`. Keep in mind that only IPv4 addresses for documentation purposes (RFC5737: "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24") are preserved, in case you need to check these IPs in your test output (unlikely).
+Use real notifications from the provider where you can, so the tests prove the format the provider actually sends. Before you commit them, remove anything that identifies you or your customers.
+
+To replace IP addresses, run the bundled script from the repository root:
+
+```bash
+poetry run python anonymize_ips.py --provider abcde
+```
+
+It rewrites every text file under `tests/unit/data/abcde/` in place, replacing each IPv4 and IPv6 address with a random one, and prints each line it changed. Keep the following in mind:
+
+- Run it once on the provider folder, after the notifications and the expected-result JSON files are all in place. Within one run, each address maps to the same replacement in every file, so `abcde1.eml` and `abcde1_result.json` still agree. Each run picks a new random mapping, so running it again changes the addresses again.
+- IPv4 documentation addresses (RFC 5737: `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`) are left as they are. Every other address is replaced, including IPv6 documentation addresses (`2001:db8::/32`).
+- Binary files, such as `.xlsx` attachments, are skipped with a warning. Edit any addresses in them by hand.
+- Only IP addresses are changed. Edit customer names, account numbers, circuit IDs, email addresses and street addresses by hand.
+- A replacement address can be a different length from the original. If the parser depends on exact spacing or column widths, rerun the tests afterwards.
+
+!!! warning
+    Always pass `--provider`. Without it, the script rewrites the test data of every provider under `tests/unit/data/`, and their expected results stop matching. Files are changed in place with no backup, so commit or stash your work first.
 
 ## Debugging the Library Locally
 
