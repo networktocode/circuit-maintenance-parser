@@ -1,0 +1,1 @@
+Updated development and documentation dependencies: `click`, `openai`, `pandas-stubs`, `ruff`, `mkdocstrings` and `mkdocs-material`.
