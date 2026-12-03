@@ -18,9 +18,14 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
 ]
+
 include = [
     "LICENSE",
     "README.md",
+]
+
+packages = [
+    { include = "circuit_maintenance_parser" },
 ]
 
 [tool.poetry.dependencies]
@@ -178,7 +183,7 @@ addopts = "-vv --doctest-modules -p no:warnings --ignore-glob='*mock*'"
 package = "circuit_maintenance_parser"
 directory = "changes"
 filename = "docs/admin/release_notes/version_X.Y.md"
-template = "towncrier_template.j2"
+template = "development/towncrier_template.j2"
 start_string = "<!-- towncrier release notes start -->"
 issue_format = "[#{issue}](https://github.com/networktocode/circuit-maintenance-parser/issues/{issue})"
 
