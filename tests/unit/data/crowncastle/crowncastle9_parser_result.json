@@ -4,7 +4,7 @@
     "circuits": [
       {
         "circuit_id": "666666-WAVE-CCF",
-        "impact": "OUTAGE"
+        "impact": "NO-IMPACT"
       }
     ],
     "end": 1706526000,
