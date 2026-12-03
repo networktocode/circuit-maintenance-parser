@@ -1,0 +1,1 @@
+Replaced the removed `invoke anonymize-ips` command in the extending guide with `anonymize_ips.py`, and documented what it does and does not anonymize.
