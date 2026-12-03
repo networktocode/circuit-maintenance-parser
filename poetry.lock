@@ -3258,4 +3258,4 @@ xlsx = ["openpyxl", "pandas"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.15"
-content-hash = "7813092f162ae16381638b82170af3595387393609c10b8ff578a53f3b07caa0"
+content-hash = "206152f8417c2fbba53585ac4801a735e1495273adf00ee3fe4219a48fbe28eb"
