@@ -1,0 +1,1 @@
+Refreshed `poetry.lock` to the latest releases allowed by the existing version ranges and updated the docs-only `mkdocstrings-python` pin to 1.19.0.
