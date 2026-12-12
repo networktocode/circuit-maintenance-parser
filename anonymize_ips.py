@@ -28,13 +28,17 @@ anonymizer6 = IpV6Anonymizer(SALT, preserve_suffix=None)
 
 
 def replace(filename):
-    """Replace line when a substitution is needed."""
+    """Replace line when a substitution is needed.
+
+    Returns:
+        A tuple of whether the file was processed and the report of the lines that changed.
+    """
     partial_report = ""
     try:
         with open(filename, encoding="utf-8") as file:
             file.read()
     except (UnicodeDecodeError, RuntimeError) as error:
-        return f"Warning: Not able to process {filename}: {error}\n"
+        return False, f"Warning: Not able to process {filename}: {error}\n"
 
     with fileinput.input(files=(filename,), inplace=True) as file:
         for line in file:
@@ -46,14 +50,14 @@ def replace(filename):
                     partial_report = f"IP Address found and replaced in {filename}\n"
                 partial_report += f"  - {line}"
 
-    return partial_report
+    return True, partial_report
 
 
 def main():
     """Main function."""
     parser = argparse.ArgumentParser(description="Clean IP Addresses.")
     parser.add_argument("--provider", help="Provider folder name, under tests/unit/data to anonymize.", required=False)
-    parser.add_argument("--file", help="Absolute filename name to anonymize.", required=False)
+    parser.add_argument("--file", help="Path of a single file to anonymize.", required=False)
     args = parser.parse_args()
 
     if args.provider and args.file:
@@ -66,11 +70,27 @@ def main():
     else:
         path = TEST_DATA_PATH
 
+    if args.file:
+        if not os.path.isfile(path):
+            print(f"Error: {path} is not a file.", file=sys.stderr)
+            sys.exit(1)
+        filenames = [path]
+    else:
+        if not os.path.isdir(path):
+            print(f"Error: {path} is not a directory.", file=sys.stderr)
+            sys.exit(1)
+        filenames = [os.path.join(dirpath, file) for dirpath, _, files in os.walk(path) for file in files]
+
     report = ""
-    for dirpath, _, files in os.walk(path):
-        for file in files:
-            filename = os.path.join(dirpath, file)
-            report += replace(filename)
+    processed = 0
+    for filename in filenames:
+        file_processed, partial_report = replace(filename)
+        processed += file_processed
+        report += partial_report
+
+    if not processed:
+        print(f"{report}Error: no text files were processed in {path}.", file=sys.stderr)
+        sys.exit(1)
 
     print(
         f"{report}\nIPv4 and IPv6 addresses have been anonymized.",
