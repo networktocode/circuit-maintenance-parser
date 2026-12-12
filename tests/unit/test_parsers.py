@@ -14,7 +14,7 @@ from circuit_maintenance_parser.parsers.att import HtmlParserATT1, XlsxParserATT
 from circuit_maintenance_parser.parsers.aws import HtmlParserAWS1, SubjectParserAWS1, TextParserAWS1
 from circuit_maintenance_parser.parsers.bso import HtmlParserBSO1
 from circuit_maintenance_parser.parsers.cirion import HtmlParserCirion1
-from circuit_maintenance_parser.parsers.cogent import HtmlParserCogent1, SubjectParserCogent1
+from circuit_maintenance_parser.parsers.cogent import HtmlParserCogent1, SubjectParserCogent1, TextParserCogent1
 from circuit_maintenance_parser.parsers.colt import CsvParserColt1, SubjectParserColt1, SubjectParserColt2
 from circuit_maintenance_parser.parsers.comcast import HtmlParserComcast1
 from circuit_maintenance_parser.parsers.crowncastle import HtmlParserCrownCastle1
@@ -280,6 +280,11 @@ class NestedEncoder(json.JSONEncoder):
             SubjectParserCogent1,
             Path(dir_path, "data", "cogent", "cogent3.eml"),
             Path(dir_path, "data", "cogent", "cogent3_subject_result.json"),
+        ),
+        (
+            TextParserCogent1,
+            Path(dir_path, "data", "cogent", "cogent4.eml"),
+            Path(dir_path, "data", "cogent", "cogent4_result.json"),
         ),
         # Colt
         (
