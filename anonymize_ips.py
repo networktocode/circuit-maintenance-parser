@@ -81,14 +81,10 @@ def main():
             sys.exit(1)
         filenames = [os.path.join(dirpath, file) for dirpath, _, files in os.walk(path) for file in files]
 
-    report = ""
-    processed = 0
-    for filename in filenames:
-        file_processed, partial_report = replace(filename)
-        processed += file_processed
-        report += partial_report
+    results = [replace(filename) for filename in filenames]
+    report = "".join(partial_report for _, partial_report in results)
 
-    if not processed:
+    if not any(processed for processed, _ in results):
         print(f"{report}Error: no text files were processed in {path}.", file=sys.stderr)
         sys.exit(1)
 
