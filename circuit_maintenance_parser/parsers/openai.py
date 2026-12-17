@@ -26,7 +26,7 @@ class OpenAIParser(LLM):
             raise ImportError("openai extra is required to use OpenAIParser.")
 
         client = OpenAI(api_key=os.getenv("PARSER_OPENAI_API_KEY"))
-        model = os.getenv("PARSER_OPENAI_MODEL", "gpt-4o-mini")
+        model = os.getenv("PARSER_OPENAI_MODEL", "gpt-6-luna")
         try:
             response = client.chat.completions.create(
                 model=model,
