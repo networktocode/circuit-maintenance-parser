@@ -7,9 +7,9 @@
                 "impact": "OUTAGE"
             }
         ],
-        "end": 1638799200,
+        "end": 1623502800,
         "maintenance_id": "987654321-1",
-        "start": 1638777600,
+        "start": 1623481200,
         "status": "CONFIRMED",
         "summary": "ASR9K Code Upgrade Planned Network Maintenance"
     }

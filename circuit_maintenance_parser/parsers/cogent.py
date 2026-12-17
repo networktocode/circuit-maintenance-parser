@@ -102,9 +102,9 @@ class TextParserCogent1(Text):
 
                     # set start time using the local city timezone
                     try:
-                        start = datetime.strptime(start_str, "%I:%M %p %d/%m/%Y")
+                        start = datetime.strptime(start_str, "%I:%M %p %m/%d/%Y")
                     except ValueError:
-                        start = datetime.strptime(start_str, "%I:%M%p %d/%m/%Y")
+                        start = datetime.strptime(start_str, "%I:%M%p %m/%d/%Y")
                     local_time = local_timezone.localize(start)
                     # set start time to UTC
                     utc_start = local_time.astimezone(UTC)
@@ -118,9 +118,9 @@ class TextParserCogent1(Text):
                     )
                     # set end time using the local city timezone
                     try:
-                        end = datetime.strptime(end_str, "%I:%M %p %d/%m/%Y")
+                        end = datetime.strptime(end_str, "%I:%M %p %m/%d/%Y")
                     except ValueError:
-                        end = datetime.strptime(end_str, "%I:%M%p %d/%m/%Y")
+                        end = datetime.strptime(end_str, "%I:%M%p %m/%d/%Y")
                     local_time = local_timezone.localize(end)
                     # set end time to UTC
                     utc_end = local_time.astimezone(UTC)
@@ -184,7 +184,7 @@ class HtmlParserCogent1(Html):
                         parsed_timezone = self._geolocator.city_timezone(match.group(1).strip())
                         local_timezone = timezone(parsed_timezone)
                         # set start time using the local city timezone
-                        start = datetime.strptime(start_str, "%I:%M %p %d/%m/%Y")
+                        start = datetime.strptime(start_str, "%I:%M %p %m/%d/%Y")
                         local_time = local_timezone.localize(start)
                         # set start time to UTC
                         utc_start = local_time.astimezone(UTC)
@@ -197,7 +197,7 @@ class HtmlParserCogent1(Html):
                             utc_start,
                         )
                         # set end time using the local city timezone
-                        end = datetime.strptime(end_str, "%I:%M %p %d/%m/%Y")
+                        end = datetime.strptime(end_str, "%I:%M %p %m/%d/%Y")
                         local_time = local_timezone.localize(end)
                         # set end time to UTC
                         utc_end = local_time.astimezone(UTC)

@@ -33,7 +33,7 @@ def main(provider_type, data_file, data_type, verbose):
     logging.basicConfig(level=verbosity)
     provider = init_provider(provider_type)
     if not provider:
-        click.echo(f"Provider type {provider} is not supported.", err=True)
+        click.echo(f"Provider type {provider_type} is not supported.", err=True)
         sys.exit(1)
 
     if data_type == "email":

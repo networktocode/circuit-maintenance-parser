@@ -14,7 +14,7 @@ from circuit_maintenance_parser.parsers.att import HtmlParserATT1, XlsxParserATT
 from circuit_maintenance_parser.parsers.aws import HtmlParserAWS1, SubjectParserAWS1, TextParserAWS1
 from circuit_maintenance_parser.parsers.bso import HtmlParserBSO1
 from circuit_maintenance_parser.parsers.cirion import HtmlParserCirion1
-from circuit_maintenance_parser.parsers.cogent import HtmlParserCogent1, SubjectParserCogent1
+from circuit_maintenance_parser.parsers.cogent import HtmlParserCogent1, SubjectParserCogent1, TextParserCogent1
 from circuit_maintenance_parser.parsers.colt import CsvParserColt1, SubjectParserColt1, SubjectParserColt2
 from circuit_maintenance_parser.parsers.comcast import HtmlParserComcast1
 from circuit_maintenance_parser.parsers.crowncastle import HtmlParserCrownCastle1
@@ -280,6 +280,11 @@ class NestedEncoder(json.JSONEncoder):
             SubjectParserCogent1,
             Path(dir_path, "data", "cogent", "cogent3.eml"),
             Path(dir_path, "data", "cogent", "cogent3_subject_result.json"),
+        ),
+        (
+            TextParserCogent1,
+            Path(dir_path, "data", "cogent", "cogent4.eml"),
+            Path(dir_path, "data", "cogent", "cogent4_result.json"),
         ),
         # Colt
         (
@@ -1135,3 +1140,24 @@ def test_openai_parser_invalid_json():
             result = parser.get_llm_response("test content")
 
             assert result is None
+
+
+@pytest.mark.parametrize(
+    "subject, status",
+    [
+        ("11/19/2022 Circuit Provider Maintenance - Edina, MN 1-300123456", "CONFIRMED"),
+        ("11/19/2022 Emergency Network Maintenance - Edina, MN 1-300123456", "CONFIRMED"),
+        ("Correction 06/11/2021 AB987654321-1 Planned Network Maintenance - San Jose, CA 1-300123456", "RE-SCHEDULED"),
+        ("11/19/2022 Rescheduled Fiber Maintenance - Edina, MN 1-300123456", "RE-SCHEDULED"),
+        ("11/19/2022 Cancellation Fiber Maintenance - Edina, MN 1-300123456", "CANCELLED"),
+        ("11/19/2022 Completed Fiber Maintenance - Edina, MN 1-300123456", "COMPLETED"),
+        ("11/19/2022 Fiber Maintenance - Edina, MN 1-300123456", "NO-CHANGE"),
+    ],
+)
+def test_subject_parser_cogent1_status(subject, status):
+    """Cogent subjects map to a status and carry the impacted order ID."""
+    parsed = SubjectParserCogent1().parse_subject(subject)
+
+    assert len(parsed) == 1
+    assert parsed[0]["status"] == status
+    assert [(circuit.circuit_id, circuit.impact) for circuit in parsed[0]["circuits"]] == [("1-300123456", "OUTAGE")]

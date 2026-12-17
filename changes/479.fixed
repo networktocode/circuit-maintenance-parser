@@ -1,0 +1,1 @@
+Fixed the Cogent HTML and text parsers reading maintenance dates as day/month instead of month/day, which shifted windows to the wrong month and failed to parse any notice dated after the 12th.
