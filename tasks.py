@@ -30,16 +30,16 @@ def is_truthy(arg):
 
 
 # Use pyinvoke configuration for default values, see http://docs.pyinvoke.org/en/stable/concepts/configuration.html
-# Variables may be overwritten in invoke.yml or by the environment variables INVOKE_CIRCUIT-MAINTENANCE-PARSER_xxx
+# Variables may be overwritten in invoke.yml or by the environment variables INVOKE_CIRCUIT_MAINTENANCE_PARSER_xxx
 namespace = Collection("circuit_maintenance_parser")
 namespace.configure(
     {
         "circuit_maintenance_parser": {
             "project_name": "circuit_maintenance_parser",
             "python_ver": "3.13",
-            "local": is_truthy(os.getenv("INVOKE_PARSER_LOCAL", "false")),
+            "local": is_truthy(os.getenv("INVOKE_CIRCUIT_MAINTENANCE_PARSER_LOCAL", "false")),
             "image_name": "circuit_maintenance_parser",
-            "image_ver": os.getenv("INVOKE_PARSER_IMAGE_VER", "latest"),
+            "image_ver": os.getenv("INVOKE_CIRCUIT_MAINTENANCE_PARSER_IMAGE_VER", "latest"),
             "pwd": Path(__file__).parent,
         }
     }
@@ -272,10 +272,12 @@ def yamllint(context):
 def cli(context):
     """Enter the image to perform troubleshooting or dev work.
 
+    The local flag is set in the container, so `invoke` commands run there directly and do not start Docker again.
+
     Args:
         context (obj): Used to run specific commands
     """
-    dev = f"docker run -it -v {context.circuit_maintenance_parser.pwd}:/local {context.circuit_maintenance_parser.image_name}:{context.circuit_maintenance_parser.image_ver} /bin/bash"
+    dev = f"docker run -it -e INVOKE_CIRCUIT_MAINTENANCE_PARSER_LOCAL=True -v {context.circuit_maintenance_parser.pwd}:/local {context.circuit_maintenance_parser.image_name}:{context.circuit_maintenance_parser.image_ver} /bin/bash"
     context.run(f"{dev}", pty=True)
 
 
@@ -338,18 +340,21 @@ def docs(context):
     help={
         "version": "Version of circuit_maintenance_parser to generate the release notes for.",
         "date": "Date of the release (default: today).",
+        "keep": "Keep existing release notes files. Useful for testing. (default: False).",
     }
 )
-def generate_release_notes(context, version="", date=""):
+def generate_release_notes(context, version="", date="", keep=False):
     """Generate Release Notes using Towncrier."""
+    command = "poetry run towncrier build"
     if not version:
         version = context.run("poetry version --short", hide=True).stdout.strip()
-
-    version_major_minor = ".".join(version.split(".")[:2])
-    context.run(f"poetry run python bin/ensure_release_notes.py --version {version_major_minor}")
-
-    command = f"poetry run towncrier build --version {version} --yes"
+    command += f" --version {version}"
     if date:
         command += f" --date {date}"
+    command += " --keep" if keep else " --yes"
+
+    version_major_minor = ".".join(version.split(".")[:2])
+    context.run(f"poetry run python development/bin/ensure_release_notes.py --version {version_major_minor}")
+
     # Due to issues with git repo ownership in the containers, this must always run locally.
     context.run(command)
