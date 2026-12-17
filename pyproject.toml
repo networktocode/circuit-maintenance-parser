@@ -94,7 +94,7 @@ mkdocs-section-index = "0.3.12"
 mkdocstrings = "0.30.1"
 # Python-specific extension to mkdocstrings
 mkdocstrings-python = "1.19.0"
-griffe = "1.15.0"
+griffe = "2.4.1"
 
 [tool.poetry.scripts]
 circuit-maintenance-parser = "circuit_maintenance_parser.cli:main"
