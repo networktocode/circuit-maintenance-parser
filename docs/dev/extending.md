@@ -112,6 +112,7 @@ poetry run python anonymize_ips.py --provider abcde
 It rewrites every text file under `tests/unit/data/abcde/` in place, replacing each IPv4 and IPv6 address with a random one, and prints each line it changed. Keep the following in mind:
 
 - Run it once on the provider folder, after the notifications and the expected-result JSON files are all in place. Within one run, each address maps to the same replacement in every file, so `abcde1.eml` and `abcde1_result.json` still agree. Each run picks a new random mapping, so running it again changes the addresses again.
+- To anonymize a single file instead, pass its path with `--file`, for example `poetry run python anonymize_ips.py --file tests/unit/data/abcde/abcde2.eml`. Because each run uses a new mapping, only use `--file` on a file whose addresses do not also appear in another file, such as its expected-result JSON; otherwise run `--provider` so both files get the same replacements. The script exits with an error if the path is not a file.
 - IPv4 documentation addresses (RFC 5737: `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`) are left as they are. Every other address is replaced, including IPv6 documentation addresses (`2001:db8::/32`).
 - Binary files, such as `.xlsx` attachments, are skipped with a warning. Edit any addresses in them by hand.
 - Only IP addresses are changed. Edit customer names, account numbers, circuit IDs, email addresses and street addresses by hand.
