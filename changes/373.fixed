@@ -1,0 +1,1 @@
+Changed the default OpenAI model to `gpt-6-luna`, because OpenAI shut down the previous default, `gpt-3.5-turbo`, on October 23, 2026.
