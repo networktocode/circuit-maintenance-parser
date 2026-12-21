@@ -1135,3 +1135,33 @@ def test_openai_parser_invalid_json():
             result = parser.get_llm_response("test content")
 
             assert result is None
+
+
+@pytest.mark.parametrize(
+    "configured_model, expected_model",
+    [
+        (None, "gpt-6-luna"),
+        ("gpt-6.3-astra", "gpt-6.3-astra"),
+    ],
+)
+def test_openai_parser_model_selection(monkeypatch, configured_model, expected_model):
+    """Test OpenAI parser uses `PARSER_OPENAI_MODEL` when set, and `gpt-6-luna` otherwise."""
+    from unittest.mock import MagicMock, patch
+
+    from circuit_maintenance_parser.parsers import openai as openai_parser
+
+    if configured_model is None:
+        monkeypatch.delenv("PARSER_OPENAI_MODEL", raising=False)
+    else:
+        monkeypatch.setenv("PARSER_OPENAI_MODEL", configured_model)
+
+    mock_client = MagicMock()
+    mock_client.chat.completions.create.return_value.choices[0].message.content = "{}"
+
+    with (
+        patch.object(openai_parser, "_HAS_OPENAI", True),
+        patch.object(openai_parser, "OpenAI", MagicMock(return_value=mock_client), create=True),
+    ):
+        openai_parser.OpenAIParser().get_llm_response("test content")
+
+    assert mock_client.chat.completions.create.call_args.kwargs["model"] == expected_model
