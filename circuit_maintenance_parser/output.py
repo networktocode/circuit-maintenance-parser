@@ -208,6 +208,9 @@ class Maintenance(BaseModel, extra="forbid"):
             values = values.data  # pydantic 2.x
         except AttributeError:  # pydantic 1.x
             pass
+        # An invalid status is missing from the values, and pydantic already reports it.
+        if "status" not in values:
+            return value
         if len(value) < 1 and values["status"] not in (Status.CANCELLED, Status.COMPLETED):
             raise ValueError("At least one circuit has to be included in the maintenance")
         return value

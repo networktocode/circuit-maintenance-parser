@@ -113,8 +113,12 @@ class GenericProvider(BaseModel):
             if filter_data_type not in filter_dict:
                 continue
 
-            data_part_encoding = chardet.detect(data_part.content).get("encoding", "utf-8")
-            data_part_content = data_part.content.decode(data_part_encoding).replace("\r", "").replace("\n", "")
+            # chardet always returns the "encoding" key, but its value is None when it can't detect one. The detection is
+            # a guess, so undecodable bytes are replaced rather than failing the whole notification.
+            data_part_encoding = chardet.detect(data_part.content).get("encoding") or "utf-8"
+            data_part_content = (
+                data_part.content.decode(data_part_encoding, errors="replace").replace("\r", "").replace("\n", "")
+            )
             if any(re.search(filter_re, data_part_content) for filter_re in filter_dict[filter_data_type]):
                 logger.debug("Matching %s filter expression for %s.", filter_type, data_part_content)
                 return True
