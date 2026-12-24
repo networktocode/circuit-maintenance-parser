@@ -3,18 +3,14 @@
 import json
 import logging
 import os
+from importlib.util import find_spec
 from typing import List, Optional
-
-try:
-    from openai import OpenAI  # type: ignore
-except ImportError:
-    _HAS_OPENAI = False
-else:
-    _HAS_OPENAI = True
 
 from circuit_maintenance_parser.parser import LLM
 
 logger = logging.getLogger(__name__)
+
+_HAS_OPENAI = find_spec("openai") is not None
 
 
 class OpenAIParser(LLM):
@@ -24,6 +20,9 @@ class OpenAIParser(LLM):
         """Get LLM processing from OpenAI."""
         if not _HAS_OPENAI:
             raise ImportError("openai extra is required to use OpenAIParser.")
+
+        # Startup cost: openai is slow to import and is only needed when the LLM fallback is configured.
+        from openai import OpenAI  # type: ignore  # pylint: disable=import-outside-toplevel
 
         client = OpenAI(api_key=os.getenv("PARSER_OPENAI_API_KEY"))
         model = os.getenv("PARSER_OPENAI_MODEL", "gpt-6-luna")

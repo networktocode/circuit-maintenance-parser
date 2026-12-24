@@ -9,6 +9,7 @@ import logging
 import os
 import quopri
 from email.utils import mktime_tz, parsedate_tz
+from importlib.util import find_spec
 from typing import Dict, List
 
 import bs4  # type: ignore
@@ -18,14 +19,6 @@ from dateutil.parser import isoparse
 from icalendar import Calendar  # type: ignore
 from pydantic import BaseModel, PrivateAttr
 
-try:
-    from pandas import read_excel
-
-    READ_EXCEL_PRESENT = True
-except ImportError:
-    READ_EXCEL_PRESENT = False
-
-
 from circuit_maintenance_parser.constants import EMAIL_HEADER_DATE, EMAIL_HEADER_SUBJECT
 from circuit_maintenance_parser.errors import ParserError
 from circuit_maintenance_parser.output import CircuitImpact, Impact, Status
@@ -34,6 +27,8 @@ from circuit_maintenance_parser.utils import Geolocator
 # pylint: disable=no-member
 
 logger = logging.getLogger(__name__)
+
+READ_EXCEL_PRESENT = find_spec("pandas") is not None
 
 
 class Parser(BaseModel):
@@ -589,6 +584,9 @@ class Xlsx(Parser):
             raise RuntimeError(
                 "Missing import 'pandas' required to read xlsx files. Install main package with option '[xlsx]'"
             )
+
+        # Startup cost: pandas is slow to import and only the providers that send spreadsheets need it.
+        from pandas import read_excel  # pylint: disable=import-outside-toplevel
 
         file_obj = io.BytesIO(raw)
         xls = read_excel(file_obj)

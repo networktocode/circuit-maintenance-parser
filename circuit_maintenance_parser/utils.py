@@ -2,15 +2,12 @@
 
 import csv
 import datetime
+import functools
 import logging
 import os
-from typing import Dict, Tuple, Union
+from typing import Dict, List, Tuple
 
-import backoff  # type: ignore
 import pytz
-from geopy.exc import GeocoderServiceError, GeocoderTimedOut, GeocoderUnavailable  # type: ignore
-from geopy.geocoders import Nominatim  # type: ignore
-from timezonefinder import TimezoneFinder  # type: ignore
 
 from .errors import ParserError
 
@@ -31,34 +28,44 @@ class classproperty:  # pylint: disable=invalid-name,too-few-public-methods
         return self.getter(cls)
 
 
+@functools.lru_cache(maxsize=1024)
+def find_city_rows(city_name: str) -> List[Dict[str, str]]:
+    """Return the locations DB rows whose `city_ascii` is `city_name`, in file order.
+
+    A notification refers to one city, so only the lines that mention it are parsed instead of the whole DB.
+    """
+    with open(os.path.join(dirname, "data", "worldcities.csv"), "rb") as csvfile:
+        content = csvfile.read()
+
+    needle = f',"{city_name}",'.encode("utf-8")
+    lines = [content[: content.index(b"\n")]]
+    position = content.find(needle)
+    while position != -1:
+        line_end = content.index(b"\n", position)
+        lines.append(content[content.rindex(b"\n", 0, position) + 1 : line_end])
+        position = content.find(needle, line_end)
+
+    # The needle can also match other columns, such as the country.
+    rows = csv.DictReader(line.decode("utf-8") for line in lines)
+    return [row for row in rows if row["city_ascii"] == city_name]
+
+
 class Geolocator:
     """Class to obtain Geo Location coordinates."""
 
-    # Keeping caching of local DB and timezone in the class
-    _db_location: Dict[Union[Tuple[str, str], str], Tuple[float, float]] = {}
+    # Keeping caching of timezone in the class
     _timezone = None
 
     @classproperty
     def timezone(cls):  # pylint: disable=no-self-argument
         """Load the timezone resolver."""
         if cls._timezone is None:
+            # Startup cost: timezonefinder loads numpy and only the providers that report a city need it.
+            from timezonefinder import TimezoneFinder  # type: ignore  # pylint: disable=import-outside-toplevel
+
             cls._timezone = TimezoneFinder()
             logger.info("Loaded local timezone resolver.")
         return cls._timezone
-
-    @classproperty
-    def db_location(cls):  # pylint: disable=no-self-argument
-        """Load the locations DB from CSV into a Dict."""
-        if not cls._db_location:
-            with open(os.path.join(dirname, "data", "worldcities.csv"), encoding="utf-8") as csvfile:
-                reader = csv.DictReader(csvfile)
-                for row in reader:
-                    # Index by city and country
-                    cls._db_location[(row["city_ascii"], row["country"])] = (float(row["lat"]), float(row["lng"]))
-                    # Index by city (first entry wins if duplicated names)
-                    if row["city_ascii"] not in cls._db_location:
-                        cls._db_location[row["city_ascii"]] = (float(row["lat"]), float(row["lng"]))
-        return cls._db_location
 
     def get_location(self, city: str) -> Tuple[float, float]:
         """Get location."""
@@ -80,28 +87,38 @@ class Geolocator:
         city_name = city.split(", ")[0]
         country = city.split(", ")[-1]
 
-        lat, lng = self.db_location.get(  # pylint: disable=no-member
-            (city_name, country),
-            self.db_location.get(city_name, (None, None)),  # pylint: disable=no-member
-        )
-        if lat and lng:
-            logger.debug("Resolved %s to lat %s, lon %sfrom local locations DB.", city, lat, lng)
-            return (lat, lng)
+        rows = find_city_rows(city_name)
+        if rows:
+            # Last entry wins for the same city and country, first entry wins if only the city matches
+            in_country = [row for row in rows if row["country"] == country]
+            row = in_country[-1] if in_country else rows[0]
+            lat, lng = float(row["lat"]), float(row["lng"])
+            if lat and lng:
+                logger.debug("Resolved %s to lat %s, lon %s from local locations DB.", city, lat, lng)
+                return (lat, lng)
 
         logger.debug("City %s was not resolvable in the local locations DB.", city)
         raise ValueError
 
     @staticmethod
-    @backoff.on_exception(
-        backoff.expo,
-        (GeocoderUnavailable, GeocoderTimedOut, GeocoderServiceError),
-        max_time=10,
-        logger=logger,
-    )
     def get_location_from_api(city: str) -> Tuple[float, float]:
         """Get location from API."""
-        geolocator = Nominatim(user_agent="circuit_maintenance")
-        location = geolocator.geocode(city)  # API call to OpenStreetMap web service
+        # Startup cost: geopy loads requests and is only needed for cities missing from the local locations DB.
+        import backoff  # type: ignore  # pylint: disable=import-outside-toplevel
+        from geopy.exc import (  # type: ignore  # pylint: disable=import-outside-toplevel
+            GeocoderServiceError,
+            GeocoderTimedOut,
+            GeocoderUnavailable,
+        )
+        from geopy.geocoders import Nominatim  # type: ignore  # pylint: disable=import-outside-toplevel
+
+        geocode = backoff.on_exception(
+            backoff.expo,
+            (GeocoderUnavailable, GeocoderTimedOut, GeocoderServiceError),
+            max_time=10,
+            logger=logger,
+        )(Nominatim(user_agent="circuit_maintenance").geocode)
+        location = geocode(city)  # API call to OpenStreetMap web service
         logger.debug("Resolved %s to %s from OpenStreetMap webservice.", city, location)
         return (location.latitude, location.longitude)
 

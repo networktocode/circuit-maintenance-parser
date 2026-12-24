@@ -1067,11 +1067,6 @@ def test_openai_parser_api_success():
 
     with patch.dict(sys.modules, {"openai": mock_openai_module}):
         with patch("circuit_maintenance_parser.parsers.openai._HAS_OPENAI", True):
-            # Re-import to get the mocked OpenAI
-            from circuit_maintenance_parser.parsers import openai as openai_parser
-
-            openai_parser.OpenAI = mock_openai_module.OpenAI
-
             parser = OpenAIParser()
             result = parser.get_llm_response("test content")
 
@@ -1095,10 +1090,6 @@ def test_openai_parser_api_exception():
 
     with patch.dict(sys.modules, {"openai": mock_openai_module}):
         with patch("circuit_maintenance_parser.parsers.openai._HAS_OPENAI", True):
-            from circuit_maintenance_parser.parsers import openai as openai_parser
-
-            openai_parser.OpenAI = mock_openai_module.OpenAI
-
             parser = OpenAIParser()
             result = parser.get_llm_response("test content")
 
@@ -1127,10 +1118,6 @@ def test_openai_parser_invalid_json():
 
     with patch.dict(sys.modules, {"openai": mock_openai_module}):
         with patch("circuit_maintenance_parser.parsers.openai._HAS_OPENAI", True):
-            from circuit_maintenance_parser.parsers import openai as openai_parser
-
-            openai_parser.OpenAI = mock_openai_module.OpenAI
-
             parser = OpenAIParser()
             result = parser.get_llm_response("test content")
 
@@ -1160,7 +1147,7 @@ def test_openai_parser_model_selection(monkeypatch, configured_model, expected_m
 
     with (
         patch.object(openai_parser, "_HAS_OPENAI", True),
-        patch.object(openai_parser, "OpenAI", MagicMock(return_value=mock_client), create=True),
+        patch.dict("sys.modules", {"openai": MagicMock(OpenAI=MagicMock(return_value=mock_client))}),
     ):
         openai_parser.OpenAIParser().get_llm_response("test content")
 
