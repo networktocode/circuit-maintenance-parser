@@ -1,0 +1,1 @@
+Reduced library import time and first city timezone lookup time by loading heavy dependencies and location data only when needed.
