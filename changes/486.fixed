@@ -1,0 +1,1 @@
+Fixed the CLI crashing with an `AttributeError` when the notification data cannot be loaded; it now prints an error message and exits with status 1.

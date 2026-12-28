@@ -50,6 +50,10 @@ def main(provider_type, data_file, data_type, verbose):
             raw_bytes = raw_filename.read()
         data = NotificationData.init_from_raw(data_type, raw_bytes)
 
+    if data is None:
+        click.echo(f"Could not load notification data from {data_file}.", err=True)
+        sys.exit(1)
+
     try:
         parsed_notifications = provider.get_maintenances(data)
     except ProviderError as exc:

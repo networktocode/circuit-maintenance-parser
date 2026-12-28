@@ -111,6 +111,23 @@ def test_provider_with_include_and_exclude_filters():
     assert ProviderWithIncludeFilter().get_maintenances(data) == []
 
 
+@pytest.mark.parametrize("encoding", [None, "ascii"])
+def test_filter_check_with_unreliable_encoding_detection(encoding):
+    """Filters still match when chardet can't detect the encoding, or detects one that doesn't fit the content."""
+    data = NotificationData.init_from_raw("text/plain", b"Planned \xff\xfe maintenance")
+
+    with patch("circuit_maintenance_parser.provider.chardet.detect", return_value={"encoding": encoding}):
+        assert GenericProvider.filter_check({"text/plain": ["Planned.*maintenance"]}, data, "include")
+        assert not GenericProvider.filter_check({"text/plain": ["Outage"]}, data, "include")
+
+
+def test_filter_check_with_binary_content():
+    """Binary content, for which chardet reports no encoding, doesn't raise."""
+    data = NotificationData.init_from_raw("text/plain", bytes(range(256)))
+
+    assert not GenericProvider.filter_check({"text/plain": ["maintenance"]}, data, "include")
+
+
 @pytest.mark.parametrize(
     "provider_class",
     [GenericProvider, AquaComms],

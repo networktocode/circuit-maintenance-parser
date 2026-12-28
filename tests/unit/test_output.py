@@ -67,6 +67,27 @@ def test_maintenance_attributes(maintenance_data, attribute, value, exception):
             Maintenance(**maintenance_data)
 
 
+def test_maintenance_invalid_status_without_circuits(maintenance_data):
+    """An invalid status is reported as such, even if the circuits validator can't look at it."""
+    maintenance_data["status"] = "good"
+    maintenance_data["circuits"] = []
+
+    with pytest.raises(ValidationError) as exc_info:
+        Maintenance(**maintenance_data)
+
+    assert [error["loc"] for error in exc_info.value.errors()] == [("status",)]
+
+
+@pytest.mark.parametrize("status", ["CONFIRMED", "NO-CHANGE"])
+def test_maintenance_active_status_requires_circuits(maintenance_data, status):
+    """A maintenance that isn't cancelled or completed still needs at least one circuit."""
+    maintenance_data["status"] = status
+    maintenance_data["circuits"] = []
+
+    with pytest.raises(ValidationError, match="At least one circuit"):
+        Maintenance(**maintenance_data)
+
+
 @pytest.mark.parametrize(
     "attribute, value, exception",
     [
