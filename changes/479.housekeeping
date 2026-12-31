@@ -1,0 +1,1 @@
+Added tests for the command line interface, the Cogent text parser and the LLM fallback parser, raising coverage of those modules.

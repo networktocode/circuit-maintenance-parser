@@ -7,9 +7,9 @@
                 "impact": "OUTAGE"
             }
         ],
-        "end": 1636192800,
+        "end": 1623405600,
         "maintenance_id": "AB987654321-1",
-        "start": 1636182000,
+        "start": 1623394800,
         "status": "RE-SCHEDULED",
         "summary": "Router Code Upgrade Planned Network Maintenance"
     }

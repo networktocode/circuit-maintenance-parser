@@ -289,6 +289,16 @@ GENERIC_ICAL_RESULT_PATH = Path(dir_path, "data", "ical", "ical1_result.json")
                 Path(dir_path, "data", "date", "email_date_1_result.json"),
             ],
         ),
+        (
+            Cogent,
+            [("email", Path(dir_path, "data", "cogent", "cogent3.eml"))],
+            [Path(dir_path, "data", "cogent", "cogent3_result_combined.json")],
+        ),
+        (
+            Cogent,
+            [("email", Path(dir_path, "data", "cogent", "cogent4.eml"))],
+            [Path(dir_path, "data", "cogent", "cogent4_result_combined.json")],
+        ),
         # Colt
         (
             Colt,
