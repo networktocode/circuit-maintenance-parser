@@ -24,7 +24,7 @@ jobs:
         run: |
           if [ "${{ github.ref_name }}" != "v$(poetry version -s)" ]; then exit 1; fi
 
-      - uses: "actions/upload-artifact@v4"
+      - uses: "actions/upload-artifact@v7"
         with:
           name: "distfiles"
           path: "dist/"
@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: "actions/checkout@v4"
       - name: "Retrieve built package from cache"
-        uses: "actions/download-artifact@v4"
+        uses: "actions/download-artifact@v8"
         with:
           name: "distfiles"
           path: "dist/"
@@ -59,12 +59,12 @@ jobs:
     # Steps to publish to PyPI.
     steps:
       - name: "Retrieve built package from cache"
-        uses: "actions/download-artifact@v4"
+        uses: "actions/download-artifact@v8"
         with:
           name: "distfiles"
           path: "dist/"
       - name: "Publish package distributions to PyPI"
-        uses: "pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e"  # v1.13.0
+        uses: "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"  # v1.14.3
         ## Used for networktocode org since trusted publisher isn't supported for GitHub Plan.
         with:
           user: "__token__"

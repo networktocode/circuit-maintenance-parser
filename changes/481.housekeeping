@@ -1,0 +1,1 @@
+Updated the `actions/download-artifact`, `actions/upload-artifact` and `pypa/gh-action-pypi-publish` GitHub Actions and the `pylint` and `ruff` development dependencies.

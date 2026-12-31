@@ -1,0 +1,1 @@
+Fixed `anonymize_ips.py --file` silently doing nothing instead of anonymizing the given file.
